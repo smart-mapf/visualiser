@@ -23,7 +23,7 @@ import { AdgProgress, ExecProgress, StateChange, Stats, Step } from "smart";
 import { lerp, lerpRadians } from "utils";
 import { useSpeed } from "./play";
 import { selectionAtom } from "./selection";
-import { useSolutionContents } from "./run";
+import { useSolutionContents, jsonInitialAgentsAtom, jsonAgentCountAtom } from "./run";
 
 const CHUNK_SIZE = 256;
 
@@ -110,8 +110,21 @@ const alpha = (n: number) => 0.1 - 1 / (0.1 * n + 1) + 1;
 
 export const useAgentInfo = (i: number) => {
   const { data: solution } = useSolutionContents();
-  const initial = useMemo(
-    () => ({
+  const jsonInitialAgents = useAtomValue(jsonInitialAgentsAtom);
+  const jsonAgentCount = useAtomValue(jsonAgentCountAtom);
+  const initial = useMemo(() => {
+    const jsonAgent = jsonInitialAgents[i];
+    if (jsonAgentCount > 0 && jsonAgent) {
+      return {
+        progress: undefined,
+        state: "unknown",
+        position: [jsonAgent.x + 0.5, 0, -jsonAgent.y - 0.5] as const,
+        rotation: [0, jsonAgent.rz, 0] as const,
+        constraints: [],
+        id: i,
+      };
+    }
+    return {
       progress: undefined,
       state: "unknown",
       position: thru(
@@ -121,9 +134,8 @@ export const useAgentInfo = (i: number) => {
       rotation: [0, 0, 0] as const,
       constraints: [],
       id: i,
-    }),
-    [solution?.paths, i]
-  );
+    };
+  }, [solution?.paths, i, jsonInitialAgents, jsonAgentCount]);
   const v1 = useAtomValue(
     useMemo(
       () =>
@@ -231,23 +243,27 @@ export const appendAtom = atom<null, [State[]], unknown>(
   }
 );
 
-// Clear all
-export const clearAtom = atom<null, never[], unknown>(null, (_get, set) => {
-  // Don't wait for this to complete
-  m.runExclusive(async () => {
-    each(cache, (v, k) => {
-      delete cache[+k];
-    });
-    set(cacheAtom, {});
-    set(timeAtom, 0);
-    set(selectionAtom, new Set());
-    set(lengthAtom, 0);
-    set(timespanAtom, 0);
-    set(statsAtom, undefined);
-    await clear();
-    await set(setCacheAtom);
-  }, 0);
-});
+// Clear all — returns a Promise so callers can await before starting a new run.
+// (If we don't await, a slow clear can wipe ticks that already arrived from the server.)
+export const clearAtom = atom<null, never[], Promise<void>>(
+  null,
+  (_get, set) =>
+    m.runExclusive(async () => {
+      each(cache, (v, k) => {
+        delete cache[+k];
+      });
+      set(cacheAtom, {});
+      set(timeAtom, 0);
+      set(selectionAtom, new Set());
+      set(lengthAtom, 0);
+      set(timespanAtom, 0);
+      set(statsAtom, undefined);
+      set(jsonAgentCountAtom, 0);
+      set(jsonInitialAgentsAtom, []);
+      await clear();
+      await set(setCacheAtom);
+    })
+);
 
 export const useAppend = () => {
   const [, append] = useAtom(appendAtom);

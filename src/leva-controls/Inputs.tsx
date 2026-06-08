@@ -4,6 +4,7 @@ import {
   useAngularMaxSpeed,
   useFlip,
   useInitialised,
+  useJsonFile,
   useMapFile,
   useMaxSpeed,
   useRun,
@@ -27,13 +28,14 @@ export function Inputs() {
   const [mapFile, setMapFile] = useMapFile();
   const [scenarioFile, setScenarioFile] = useScenarioFile();
   const [solutionFile, setSolutionFile] = useSolutionFile();
+  const [jsonFile, setJsonFile] = useJsonFile();
   const { data: contents } = useSolutionContents();
   const length = useLength();
   const {
     mutation: { mutateAsync: run, isPending: buffering },
     abort,
   } = useRun();
-  const submitDisabled = !(mapFile && scenarioFile && solutionFile);
+  const submitDisabled = !(jsonFile || (mapFile && scenarioFile && solutionFile));
   const [flip, setFlip] = useFlip();
 
   const [maxSpeed, setMaxSpeed] = useMaxSpeed();
@@ -73,6 +75,16 @@ export function Inputs() {
         accept: { "text/plain": [] },
         disabled: buffering,
       }),
+      json: file({
+        label: "Trajectory JSON",
+        defaultValue: jsonFile,
+        onAccept: (f) => {
+          if (!f) clear();
+          setJsonFile(f);
+        },
+        accept: { "application/json": [".json"] },
+        disabled: buffering,
+      }),
       flip: {
         label: "Flip X/Y",
         value: flip,
@@ -81,7 +93,7 @@ export function Inputs() {
       },
     },
     { collapsed: true },
-    [buffering, flip, mapFile, scenarioFile, solutionFile]
+    [buffering, flip, mapFile, scenarioFile, solutionFile, jsonFile]
   );
 
   useControls(
@@ -127,11 +139,13 @@ export function Inputs() {
             }
           },
           {
-            disabled: !contents?.count || submitDisabled || buffering,
+            disabled: submitDisabled || buffering || (!jsonFile && !contents?.count),
           }
         ),
         label: buffering
           ? `Simulating (Step ${length})`
+          : jsonFile
+          ? `Replay (${jsonFile.name})`
           : contents?.count
           ? `Simulate (${contents.count} ${
               contents.count === 1 ? "robot" : "robots"
@@ -155,7 +169,7 @@ export function Inputs() {
           }
         : {}),
     },
-    [length, buffering, contents?.count, submitDisabled, abort, initialised]
+    [length, buffering, contents?.count, submitDisabled, abort, initialised, jsonFile]
   );
 
   return <Suspense fallback={null} />;

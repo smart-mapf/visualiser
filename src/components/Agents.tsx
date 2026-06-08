@@ -1,5 +1,5 @@
 import { InstancedAttribute, useGLTF, useTexture } from "@react-three/drei";
-import { useSolutionContents } from "client/run";
+import { useSolutionContents, useJsonAgentCount } from "client/run";
 import { useModel } from "hooks/useModel";
 import { range } from "lodash";
 import { Suspense, useMemo } from "react";
@@ -27,6 +27,8 @@ export function Agents() {
   }, [texture]);
 
   const { data: contents } = useSolutionContents();
+  const [jsonAgentCount] = useJsonAgentCount();
+  const agentCount = contents?.count ?? jsonAgentCount;
 
   return (
     <Suspense fallback={null}>
@@ -39,7 +41,7 @@ export function Agents() {
         material={material}
       >
         <InstancedAttribute name="bayerHash" defaultValue={1} />
-        {range(contents?.count ?? 0).map((i) => (
+        {range(agentCount).map((i) => (
           <group position={[0, 0.07, 0]} key={i}>
             <Agent i={i} key={i} scale={2} />
           </group>

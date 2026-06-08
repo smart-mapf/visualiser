@@ -25,7 +25,7 @@ function App() {
         <Examples />
         <Theme />
         <Inputs />
-        <Playback />
+        {/* <Playback /> */}
         <Selection />
         <Statistics />
         <Logs />
