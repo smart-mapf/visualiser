@@ -12,8 +12,8 @@
   "dependencies": {
     "@react-spring/three": "^10.0.0",
     "@react-spring/web": "^9.7.5",
-    "@react-three/drei": "^10.0.7",
-    "@react-three/fiber": "^9.1.2",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.6.1",
     "@react-three/flex": "^1.0.1",
     "@react-three/postprocessing": "^3.0.4",
     "@tanstack/react-query": "^5.75.0",
@@ -28,7 +28,7 @@
     "leva": "^0.10.0",
     "leva-file-picker": "^1.2.3",
     "lodash": "^4.17.21",
-    "postprocessing": "^6.37.3",
+    "postprocessing": "^6.39.3",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "react-dropzone": "^14.3.8",
@@ -36,7 +36,7 @@
     "react-spring": "^10.0.0",
     "react-use": "^17.6.0",
     "smart-service": "workspace:*",
-    "three": "^0.176.0",
+    "three": "^0.185.1",
     "three-csm": "^4.2.1",
     "vite-tsconfig-paths": "^5.1.4"
   },

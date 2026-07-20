@@ -9,6 +9,7 @@ import { Logs } from "Logs";
 import { Selection } from "leva-controls/Selection";
 import { Examples } from "leva-controls/Examples";
 import { Statistics } from "leva-controls/Statistics";
+import { Settings } from "leva-controls/Settings";
 import { lightTheme, Theme, useDarkMode } from "leva-controls/Theme";
 import { merge } from "lodash";
 import { useWindowSize } from "react-use";
@@ -24,6 +25,7 @@ function App() {
         <Docs />
         <Examples />
         <Theme />
+        <Settings />
         <Inputs />
         <Playback />
         <Selection />

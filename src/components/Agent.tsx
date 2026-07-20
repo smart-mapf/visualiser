@@ -48,10 +48,14 @@ function Constraint({
     config: { duration: 1000 },
   });
 
+  if (!a || !b) return null;
+
   return (
+    // @ts-expect-error TS2589: the spring-animated Line prop types exceed
+    // TypeScript's instantiation depth as of drei 10.7 / three 0.185
     <AnimatedLine
       {...props}
-      points={[a, b] as unknown}
+      points={[a, b]}
       dashOffset={springs.offset}
       dashScale={20}
       color={color}
